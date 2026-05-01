@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Snap products available for wholesale",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "sizes": {
+          "type": "object",
+          "description": "Map of size (S, M, L) to pricing data",
+          "properties": {
+            "S": { "$ref": "#/entities/PriceData" },
+            "M": { "$ref": "#/entities/PriceData" },
+            "L": { "$ref": "#/entities/PriceData" }
+          }
+        },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sizes"]
+    },
+    "PriceData": {
+      "title": "Price Data",
+      "description": "Selling and cost prices for a product size",
+      "type": "object",
+      "properties": {
+        "sellingPrice": { "type": "number" },
+        "costPrice": { "type": "number" }
+      },
+      "required": ["sellingPrice", "costPrice"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer wholesale order",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "secondaryPhone": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/entities/OrderItem" }
+        },
+        "totalAmount": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Out for Delivery", "Delivered", "Confirmed"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "confirmedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "address", "phone", "items"]
+    },
+    "OrderItem": {
+      "title": "Order Item",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "name": { "type": "string" },
+        "size": { "type": "string" },
+        "quantity": { "type": "number" },
+        "price": { "type": "number" },
+        "cost": { "type": "number" }
+      }
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial record of a completed order",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "totalRevenue": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "totalProfit": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Available snacks"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Customer orders"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Historical financial records"
+    }
+  }
+}
